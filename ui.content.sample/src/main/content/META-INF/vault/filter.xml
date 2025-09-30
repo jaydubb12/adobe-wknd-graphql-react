@@ -2,10 +2,10 @@
 <workspaceFilter version="1.0">
 
     <!-- Content Filters -->
-    <filter root="/content/wknd" />
-    <!-- Changing the filter mode to merge will preserve any existing content on the target environment
+    <!--<filter root="/content/wknd" /> -->
+    <!-- Changing the filter mode to merge will preserve any existing content on the target environment -->
     <filter root="/content/wknd" mode="merge"/>
-    -->
+
     <filter root="/content/dam/wknd" mode="update"/>
     <filter root="/content/experience-fragments/wknd"/>
 
