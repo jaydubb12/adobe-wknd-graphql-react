@@ -124,6 +124,22 @@
                 <wknd-shared.version>${wknd-shared.65.version}</wknd-shared.version>
             </properties>
         </profile>
+        <!--DEPENDENCY ANALYSIS PROFILE-->
+        <profile>
+            <id>dependency-check</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <!--MAVEN Dependency Check-->
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
     
 </project>

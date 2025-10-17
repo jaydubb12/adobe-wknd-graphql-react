@@ -65,7 +65,9 @@
         <uber.jar.version>6.6.0</uber.jar.version>
         <wknd-shared.version>3.1.0</wknd-shared.version>
         <wknd-shared.65.version>2.2.2</wknd-shared.65.version>
-        <aemanalyser.version>1.6.6</aemanalyser.version>
+        <aemanalyser.version>1.6.12</aemanalyser.version>
+        <jacoco.version>0.8.13</jacoco.version>
+        <fileVault.version>1.3.6</fileVault.version>
     </properties>
 
     <organization>
@@ -474,6 +476,155 @@ Bundle-DocURL:
                         </lifecycleMappingMetadata>
                     </configuration>
                 </plugin>
+                <!--MAVEN-PROJECT-INFO-REPORTS-->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-project-info-reports-plugin</artifactId>
+                    <version>3.9.0</version>
+                </plugin>
+                <!--MAVEN SITE PLUGIN-->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>3.21.0</version>
+                </plugin>
+
+                <!--MAVEN-CHECKSTYLE-PLUGIN-->
+                <plugin>
+                    <!--TODO AUDIT FEATURES / OUTPUT TO TUNE RULE SET-->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-checkstyle-plugin</artifactId>
+                    <version>3.6.0</version>
+                    <configuration>
+                        <linkXRef>true</linkXRef>
+                        <configLocation>.resources/checkstyle.xml</configLocation><!-- Custom WHR Checkstyle Config-->
+                        <includeResources>true</includeResources>
+                        <includeTestResources>false</includeTestResources>
+                        <consoleOutput>false</consoleOutput>  <!--Default is set to false-->
+                        <enableFilesSummary>true</enableFilesSummary>
+                        <enableSeveritySummary>true</enableSeveritySummary>
+                        <failsOnError>true</failsOnError>
+                        <outputFileFormat>xml</outputFileFormat>
+                    </configuration>
+                    <dependencies>
+                        <dependency>
+                            <groupId>com.puppycrawl.tools</groupId>
+                            <artifactId>checkstyle</artifactId>
+                            <version>11.0.0</version>
+                        </dependency>
+                    </dependencies>
+                    <executions>
+                        <execution>
+                            <id>validate</id>
+                            <phase>validate</phase> <!--Runs ahead of the javac compiler-->
+                            <goals>
+                                <goal>checkstyle</goal>
+                            </goals>
+                        </execution>
+                        <execution>
+                            <id>aggregate</id>
+                            <phase>site</phase>
+                            <goals>
+                                <goal>checkstyle-aggregate</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <!--MAVEN-JXR-PLUGIN-->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId><!--Plugin needed to resolve XRef warning in build logs-->
+                    <artifactId>maven-jxr-plugin</artifactId>
+                    <version>3.6.0</version>
+                </plugin>
+                <!--MAVEN PMD-->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-pmd-plugin</artifactId>
+                    <version>3.27.0</version>
+                    <configuration>
+                        <failOnViolation>false</failOnViolation> <!--TODO RESOLVE ISSUES AND UPDATE CONFIG TO TRUE-->
+                        <linkXRef>true</linkXRef> <!--Sets the report to link directly to the cross-referenced sources. Requires jxr plugin-->
+                        <targetJdk>21</targetJdk>
+                        <excludeRoots>target</excludeRoots>
+                        <minimumTokens>100</minimumTokens>   <!--Sets minimum code size to trip CPD. 100 translates to 5-10 lines of code-->
+                        <printFailingErrors>true</printFailingErrors>
+                        <analysisCache>true</analysisCache> <!-- enable incremental analysis -->
+                        <benchmark>true</benchmark>
+                        <includeTests>false</includeTests>
+                        <language>java</language>
+                        <format>xml</format>
+                        <rulesets>.resources/pmd-java.xml</rulesets>
+                        <outputDirectory>target/reports</outputDirectory>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <id>check</id>
+                            <phase>verify</phase> <!--set to verify vs validate to alleviate auxclasspath issue-->
+                            <goals>
+                                <!--Generates CPD and PMD reports-->
+                                <goal>aggregate-cpd-check</goal>
+                                <goal>aggregate-pmd-check</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <!--SPOTBUGS-->
+                <plugin>
+                    <!--TODO look into detectors and refine as needed-->
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>4.9.3.2</version>
+                    <configuration>
+                        <failOnError>false</failOnError>
+                        <xmlOutput>true</xmlOutput>
+                        <effort>Max</effort>
+                        <threshold>Medium</threshold>
+                        <debug>false</debug>
+                        <includeTests>false</includeTests>
+                        <outputDirectory>target/reports</outputDirectory>
+                        <plugins>
+                            <plugin>
+                                <groupId>com.h3xstream.findsecbugs</groupId>
+                                <artifactId>findsecbugs-plugin</artifactId><!--https://find-sec-bugs.github.io/-->
+                                <version>1.14.0</version>
+                            </plugin>
+                        </plugins>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>check</goal><!--Using check vs spotbugs as goal allows build to fail on error-->
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <!--MAVEN Dependency Check-->
+                <plugin>
+                    <groupId>org.owasp</groupId>
+                    <artifactId>dependency-check-maven</artifactId>
+                    <version>12.1.3</version>
+                    <configuration>
+                        <nvdApiKey>d44f6da1-73a3-4cdb-b95f-5dac898f2d3b </nvdApiKey>
+                        <suppressionFiles>
+                            <suppressionFile>.resources/dependency-check-suppression.xml</suppressionFile>
+                        </suppressionFiles>
+                        <autoUpdate>true</autoUpdate>
+                        <formats>HTML,XML</formats>
+                        <prettyPrint>false</prettyPrint>
+                        <hostedSuppressionsForceUpdate>true</hostedSuppressionsForceUpdate>
+                        <failOnError>false</failOnError> <!--fails the build if / when the check process fails-->
+                        <versionCheckEnabled>true</versionCheckEnabled> <!--checks to see if a newer version of plugin available-->
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>check</goal>
+                                <goal>aggregate</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+
             </plugins>
         </pluginManagement>
     </build>
@@ -742,8 +893,24 @@ Bundle-DocURL:
                     </plugin>
                 </plugins>
             </build>
+        </profile>-->
+        <!--DEPENDENCY ANALYSIS PROFILE-->
+        <profile>
+            <id>dependency-check</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <!--MAVEN Dependency Check-->
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
--->
+
     </profiles>
 
 
@@ -844,6 +1011,39 @@ Bundle-DocURL:
                 <version>1.0.1</version>
                 <scope>test</scope>
             </dependency>
+               <!-- Jacoco -->
+        <dependency>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>${jacoco.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jacoco</groupId>
+            <artifactId>org.jacoco.agent</artifactId>
+            <version>${jacoco.version}</version>
+            <classifier>runtime</classifier>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-project-info-reports-plugin</artifactId>
+            <version>3.9.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>versions-maven-plugin</artifactId>
+            <version>2.18.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.jackrabbit</groupId>
+            <artifactId>filevault-package-maven-plugin</artifactId>
+            <version>${fileVault.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-jxr-plugin</artifactId>
+            <version>3.6.0</version>
+        </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -858,4 +1058,39 @@ Bundle-DocURL:
             <uniqueVersion>false</uniqueVersion>
         </snapshotRepository>
     </distributionManagement>
+    <reporting>
+        <plugins>
+            <!--MAVEN PROJECT INFO REPORTS-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-project-info-reports-plugin</artifactId>
+                <reportSets>
+                    <reportSet>
+                        <reports><!-- select reports -->
+                            <report>index</report>
+                            <report>dependency-management</report>
+                            <report>plugin-management</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+            <!--MAVEN VERSIONS-->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>2.18.0</version>
+                <reportSets>
+                    <reportSet>
+                        <id>version-checks</id>
+                        <inherited>true</inherited>
+                        <reports>
+                            <report>dependency-updates-report</report>
+                            <report>plugin-updates-report</report>
+                            <report>property-updates-report</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+        </plugins>
+    </reporting>
 </project>
